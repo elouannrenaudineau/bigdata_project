@@ -30,8 +30,7 @@ pip install -r requirements.txt
 export LAB_BUCKET_NAME="$KUBERNETES_NAMESPACE"
 
 bash src/download_data.sh          # 1. download raw data to data/raw
-bash src/upload_raw.sh             # 2. upload raw data to S3
-python src/pipeline.py             # 3. bronze -> silver -> gold, writes Parquet to S3
+bash src/upload_raw.sh             # 2. upload raw dapython src/pipeline.py             # 3. bronze -> silver -> gold, writes Parquet to S3
 python src/verify.py               # 4. independent check (pure Python) -> VERIFICATION PASSED
 python src/bench.py                # 5. engine comparison (DuckDB / pandas / pure Python)
 ```
