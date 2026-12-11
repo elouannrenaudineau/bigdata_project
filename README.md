@@ -1,37 +1,32 @@
-# Home advantage in international football (DuckDB on Onyxia S3)
+# Big Data Project
 
 ## Authors
-- LASTNAME1, Firstname1
-- LASTNAME2, Firstname2 (Group: GrXX)
+RENAUDINEAU Elouann, LOVISI Alexandre
 
 ## Prerequisites
-Onyxia `vscode-pyspark` service (Python 3, `aws` CLI, S3 credentials in env vars `AWS_*`), internet access to GitHub, `pip install -r requirements.txt` (duckdb, pandas).
+Compte Onyxia, service VSCode-python (PySpark), Python 3.x, packages : duckdb, pandas (voir requirements.txt), AWS CLI
 
 ## Dataset
-- **Name**: International football results from 1872 to 2026 (`results.csv`, `shootouts.csv`, `former_names.csv`) by Mart Jurisoo
-- **URL**: https://github.com/martj42/international_results
-- **License**: CC0 1.0 (check the repository page before submitting)
-- **Download date**: DD December 2026 (fill in with the output of `download_data.sh`)
-- **Size**: 3.8 MB (3,809,261 bytes, ~50,000 matches). `goalscorers.csv` is excluded on purpose (it would bring the total to 7.2 MB, above the 5 MB limit).
+- Nom : International football results (martj42)
+- URL : https://github.com/martj42/international_results
+- Licence : <à compléter>
+- Date de téléchargement : 9 décembre 2026
+- Taille : ≈ 3,8 Mo (3 809 261 octets)
 
 ## Problem statement
-Has the home advantage in international football changed over time? We compare, per decade, the home-win rate, draw rate and goal difference of matches played at home versus on neutral ground. The result is cross-checked by an independent pure-Python recomputation.
+Les équipes jouant à domicile gagnent-elles plus souvent, et cet avantage a-t-il évolué par décennie ? Nous mesurons le taux de victoire domicile/extérieur à partir de 50 093 matchs internationaux. Le résultat est recalculé indépendamment pour vérification.
 
 ## S3 paths
-- Raw: `s3://<BUCKET>/football/raw/` (`results.csv`, `shootouts.csv`, `former_names.csv`)
-- Processed: `s3://<BUCKET>/football/processed/` (`silver_matches.parquet`, `gold_home_advantage.parquet`, `dq_report.parquet`)
-
-`<BUCKET>` is the Onyxia namespace, e.g. `user-a-lovisi-ece`.
+- Raw : s3://user-a-lovisi-ece/football/raw/
+- Processed : s3://user-a-lovisi-ece/football/processed/
 
 ## Reproduction
-```bash
-git clone <URL-OF-THIS-REPO> && cd bigdata_project
-pip install -r requirements.txt
-export LAB_BUCKET_NAME="$KUBERNETES_NAMESPACE"
+1. `git clone https://github.com/elouannrenaudineau/bigdata_project.git && cd bigdata_project`
+2. `pip install -r requirements.txt`
+3. `bash src/download_data.sh`
+4. `bash src/upload_raw.sh`
+5. `python src/pipeline.py`
+6. `python src/verify.py`
+7. `python src/bench.py`
 
-bash src/download_data.sh          # 1. download raw data to data/raw
-bash src/upload_raw.sh             # 2. upload raw dapython src/pipeline.py             # 3. bronze -> silver -> gold, writes Parquet to S3
-python src/verify.py               # 4. independent check (pure Python) -> VERIFICATION PASSED
-python src/bench.py                # 5. engine comparison (DuckDB / pandas / pure Python)
-```
-Restart: every step overwrites its outputs, so any step can simply be re-run. If S3 returns `InvalidAccessKeyId` or `ExpiredToken`, the temporary credentials expired: restart the Onyxia service, then re-run from step 2. Offline test without S3: `python src/pipeline.py --local data && python src/verify.py --local data`.
+Si `InvalidAccessKeyId` : les clés S3 ont expiré (~12 h). Recoller le bloc de connexion d'Onyxia, refaire les `export AWS_...`, puis relancer à partir de l'étape 4. Les scripts sont idempotents.
